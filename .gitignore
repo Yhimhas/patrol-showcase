@@ -1,0 +1,27 @@
+# Local build and design-check output
+node_modules/
+dist/
+.taste-skill/
+__pycache__/
+*.pyc
+
+# Local configuration, process files and deployment backups
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+*.tmp
+*.bak
+*.backup
+backups/
+
+# Exported images and offline deployment bundles
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
+.DS_Store
+Thumbs.db
