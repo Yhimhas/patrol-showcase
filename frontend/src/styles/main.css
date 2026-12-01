@@ -47,6 +47,12 @@ h1, h2, h3, p { margin: 0; }
 .window-bar { height: 48px; padding: 0 32px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #e8e9ec; color: #535863; font-size: 13px; }
 .window-dots { display: flex; gap: 4px; }
 .window-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #d3d7d4; }
+.window-bar { height: 56px; }
+.preview-navigation { display: flex; align-items: center; gap: 4px; flex: none; }
+.preview-count { font: 400 13px/1.5 var(--font-mono); white-space: nowrap; margin-right: 8px; }
+.preview-navigation button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: transparent; color: #3e424a; }
+.preview-navigation button:disabled { color: #b3b7c0; cursor: default; }
+.preview-navigation button:not(:disabled):hover { background: #f0f2f5; }
 .preview-body { padding: 24px 48px 48px 24px; }
 .preview-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .preview-index button { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 16px; border: 1px solid #e2e5e9; border-radius: var(--r-sm); background: #fff; min-height: 112px; font-size: 13px; line-height: 1.5; position: relative; }
@@ -176,7 +182,8 @@ h1, h2, h3, p { margin: 0; }
   .hero-fact > span:first-child { font-size: 24px; }
   .hero .hero__art { width: 100%; flex: 1; min-height: 220px; }
   .preview-window { top: 16px; left: 16px; right: -24px; height: calc(100% - 32px); }
-  .window-bar { height: 40px; padding-inline: 16px 40px; }
+  .window-bar { height: 56px; padding-inline: 16px; gap: 8px; }
+  .window-dots { display: none; }
   .preview-body { padding: 16px 40px 24px 16px; }
   .preview-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .preview-index button { padding: 12px; min-height: 44px; align-items: center; }
@@ -266,7 +273,7 @@ h1, h2, h3, p { margin: 0; }
   .hero .hero__lead { margin-top: 16px; }
   .hero-fact { margin-top: 16px; }
   .hero .hero__grid { gap: 24px; }
-  .hero .hero__art { min-height: 160px; }
+  .hero .hero__art { min-height: 200px; }
   .preview-index { display: none; }
   .preview-detail { margin-top: 0; }
 }

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { ElAlert, ElButton, ElDialog, ElEmpty, ElInput, ElOption, ElSelect, ElSkeleton, ElPagination } from "element-plus";
-import { ArrowRight, TopRight, Search, Close } from "@element-plus/icons-vue";
+import { ArrowLeft, ArrowRight, TopRight, Search, Close } from "@element-plus/icons-vue";
 import "element-plus/theme-chalk/el-alert.css";
 import "element-plus/theme-chalk/el-button.css";
 import "element-plus/theme-chalk/el-dialog.css";
@@ -27,8 +27,17 @@ const setCompact = () => { compact.value = media.matches; tablet.value = tabletM
 const pageSize = computed(() => compact.value || shortDesktop.value ? 3 : tablet.value ? 4 : 6);
 const liveProjects = computed(() => projects.value.filter(p => p.status === "live"));
 const featured = computed(() => liveProjects.value[0]);
-const previewProjects = computed(() => [featured.value, ...projects.value.filter(p => p.id !== featured.value?.id)].filter(Boolean).slice(0, 3));
-const preview = computed(() => projects.value.find(p => p.id === previewId.value) || featured.value || projects.value[0]);
+const allPreviewProjects = computed(() => [featured.value, ...projects.value.filter(p => p.id !== featured.value?.id)].filter(Boolean));
+const previewPosition = computed(() => Math.max(0, allPreviewProjects.value.findIndex(p => p.id === previewId.value)));
+const preview = computed(() => allPreviewProjects.value[previewPosition.value]);
+const previewProjects = computed(() => {
+  const start = Math.floor(previewPosition.value / 3) * 3;
+  return allPreviewProjects.value.slice(start, start + 3);
+});
+function movePreview(direction) {
+  const project = allPreviewProjects.value[previewPosition.value + direction];
+  if (project) previewId.value = project.id;
+}
 const filters = computed(() => [
   { value: "all", label: "全部作品", count: projects.value.length },
   { value: "live", label: "已上线", count: liveProjects.value.length },
@@ -88,7 +97,15 @@ onUnmounted(() => { controller?.abort(); media.removeEventListener("change", set
           <div class="hero__art span-6 start-7" data-enter-media data-moment="cursor-spotlight" data-moment-opts='{"grid":false}'>
             <div class="hero-fx" data-fx="grain-gradient" data-fx-params='{"speed":0.15,"grain":0.2,"tint":0.08}' aria-hidden="true" />
             <div class="app-frame preview-window">
-              <div class="window-bar"><span class="window-dots" aria-hidden="true"><i/><i/><i/></span><span>作品 / {{ preview ? String(preview.prNumber).padStart(2, '0') : '…' }}</span><TopRight class="inline-icon" /></div>
+              <div class="window-bar">
+                <span class="window-dots" aria-hidden="true"><i/><i/><i/></span>
+                <span>作品 / {{ preview ? String(preview.prNumber).padStart(2, '0') : '…' }}</span>
+                <div class="preview-navigation" role="group" aria-label="作品速览切换">
+                  <span class="preview-count" role="status" :aria-label="`第 ${preview ? previewPosition + 1 : 0} 件作品，共 ${allPreviewProjects.length} 件`">{{ preview ? previewPosition + 1 : 0 }} / {{ allPreviewProjects.length }}</span>
+                  <button type="button" aria-label="上一件作品" :disabled="!preview || previewPosition === 0" @click="movePreview(-1)"><ArrowLeft class="inline-icon" /></button>
+                  <button type="button" aria-label="下一件作品" :disabled="!preview || previewPosition >= allPreviewProjects.length - 1" @click="movePreview(1)"><ArrowRight class="inline-icon" /></button>
+                </div>
+              </div>
               <div v-if="preview" class="preview-body">
                 <div class="preview-index" role="group" aria-label="切换预览作品">
                   <button v-for="item in previewProjects" :key="item.id" :aria-pressed="preview.id === item.id" :class="{ 'is-selected': preview.id === item.id }" @click="previewId = item.id"><span class="preview-number">{{ String(item.prNumber).padStart(2, '0') }}</span><span>{{ item.team }}</span><ArrowRight class="inline-icon" /></button>
@@ -102,10 +119,10 @@ onUnmounted(() => { controller?.abort(); media.removeEventListener("change", set
               </div>
               <div v-else class="preview-loading"><ElSkeleton :rows="5" /><span>{{ error ? '作品信息加载失败' : '正在加载作品' }}</span></div>
             </div>
-            <div v-if="featured" class="featured-note">
+            <div v-if="preview?.status === 'live'" class="featured-note">
               <span class="note-symbol" aria-hidden="true"><TopRight /></span>
-              <div><span class="status-label is-live"><i/>可在线体验</span><p>{{ featured.team }}</p></div>
-              <a :href="featured.demoUrl" class="note-link" :aria-label="`打开${featured.title}`"><ArrowRight /></a>
+              <div><span class="status-label is-live"><i/>可在线体验</span><p>{{ preview.team }}</p></div>
+              <a :href="preview.demoUrl" class="note-link" :aria-label="`打开${preview.title}`"><ArrowRight /></a>
             </div>
           </div>
         </div>
