@@ -5,6 +5,7 @@ import { ArrowRight, TopRight, Search, Close } from "@element-plus/icons-vue";
 import "element-plus/theme-chalk/el-alert.css";
 import "element-plus/theme-chalk/el-button.css";
 import "element-plus/theme-chalk/el-dialog.css";
+import "element-plus/theme-chalk/el-overlay.css";
 import "element-plus/theme-chalk/el-empty.css";
 import "element-plus/theme-chalk/el-input.css";
 import "element-plus/theme-chalk/el-select.css";
@@ -132,7 +133,7 @@ onUnmounted(() => { controller?.abort(); media.removeEventListener("change", set
       </div>
     </section>
   </main>
-  <ElDialog v-model="dialogOpen" :title="selected?.title || '作品介绍'" width="680px" class="project-dialog" align-center destroy-on-close :close-icon="Close">
+  <ElDialog v-model="dialogOpen" :title="selected?.title || '作品介绍'" width="680px" class="project-dialog" align-center append-to-body :z-index="3000" destroy-on-close :close-icon="Close">
     <template v-if="selected"><div class="dialog-meta"><span class="status-label" :class="{ 'is-live': selected.status === 'live' }"><i/>{{ selected.status === 'live' ? '已上线' : '待上线' }}</span><span>PR #{{ selected.prNumber }} · @{{ selected.author }}</span></div><h3>{{ selected.team }}</h3><p>{{ selected.description }}</p><template v-if="selected.completed"><h3>核心功能</h3><p>{{ selected.completed }}</p></template></template>
     <template #footer><div class="dialog-actions"><ElButton tag="a" :href="selected?.submissionUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">查看项目材料 <TopRight class="inline-icon" /></ElButton><ElButton v-if="selected?.status === 'live'" tag="a" :href="selected.demoUrl" class="btn btn--primary">体验作品 <ArrowRight class="inline-icon" /></ElButton><ElButton v-else class="btn btn--secondary" @click="dialogOpen = false">关闭介绍</ElButton></div></template>
   </ElDialog>
