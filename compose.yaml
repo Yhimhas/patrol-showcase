@@ -16,7 +16,7 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend/dist:/usr/share/nginx/html:ro
     logging:
       options:
         max-size: 10m
